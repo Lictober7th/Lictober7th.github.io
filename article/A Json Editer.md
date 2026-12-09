@@ -19,7 +19,7 @@ JSON编辑器是一个基于 Python Tkinter 开发的图形界面工具，专门
 - **文件名**：从下拉列表中选择已有的 `.md` 文件
 - **标题**：设置帖子的显示标题
 - **时间**：自动填充当前时间，支持一键更新
-- **分类**：支持开发(dev)、游戏(game)、考据(lore)、其他(other)四种分类
+- **分类**：支持开发(dev)、游戏(game)、小说(novel)、其他(other)四种分类
 - **大标签**：自定义分类标签
 - **标签**：支持多个标签，用逗号分隔
 - **摘要**：帖子的简要描述
@@ -79,7 +79,7 @@ python log_generator.py
 │  │ 文件名: [下拉选择框] [刷新列表]              │   │
 │  │ 标题:   [输入框]                            │   │
 │  │ 时间:   [输入框] [当前时间]                  │   │
-│  │ 分类:   ○开发 ○游戏 ○考据 ○其他             │   │
+│  │ 分类:   ○开发 ○游戏 ○小说 ○其他             │   │
 │  │ 大标签: [输入框]                            │   │
 │  │ 标签:   [输入框] 例如: Python, JSON, 日志   │   │
 │  │ 摘要:   [输入框]                            │   │
@@ -160,7 +160,7 @@ python log_generator.py
 | `file` | string | ✅ | 对应的 `.md` 文件名（含扩展名） |
 | `title` | string | ✅ | 帖子显示标题 |
 | `date` | string | 否 | 帖子时间，格式：`YYYY-MM-DD HH:MM:SS` |
-| `cat` | string | 否 | 分类代码：`dev`/`game`/`lore`/`other` |
+| `cat` | string | 否 | 分类代码：`dev`/`game`/`novel`/`other` |
 | `catLabel` | string | 否 | 大标签（自定义分类标签） |
 | `tags` | array | 否 | 标签数组 |
 | `excerpt` | string | 否 | 帖子摘要 |

@@ -1,4 +1,15 @@
 {
     "version": "alpha-260901.21.15-github",
-    "terminal-statement": "LOG™ Terminal v2.3.1\n(c) 2026 Lictober7th://LOG Systems。保留所有权利。\n键入 'help' 查看可用命令\n------------"
+    "terminal-statement": "LOG™ Terminal v2.3.1\n(c) 2026 Lictober7th://LOG Systems。保留所有权利。\n键入 'help' 查看可用命令\n------------",
+    "terminal-help": [
+        "help        显示帮助信息",
+        "exit        关闭整个网页",
+        "run [网址]  打开指定网址",
+        "slog        启动LOG™",
+        "time        显示当前精确日期时间",
+        "config      显示浏览器所有可获取数据",
+        "export      导出终端记录（带时间戳）",
+        "clear       清除屏幕显示",
+        "version     显示当前版本号"
+    ]
 }

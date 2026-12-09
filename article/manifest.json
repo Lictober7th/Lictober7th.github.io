@@ -3,7 +3,19 @@
   "subtitle": "Lictober7th://LOG",
   "posts": [
     {
-      "file": "ResponsiveGIFParticleAnimation.md",
+      "file": "Alberta Memories/Alberta Memories.md",
+      "title": "艾伯塔往事",
+      "date": "2026-12-09 18:56:38",
+      "cat": "novel",
+      "catLabel": "novel",
+      "tags": [
+        "小说"
+      ],
+      "excerpt": "我的第一个作品",
+      "featured": true
+    },
+    {
+      "file": "Responsive GIF Particle Animation.md",
       "title": "Responsive GIF Particle Animation",
       "date": "2026-08-30 20:55:00",
       "cat": "dev",
@@ -16,7 +28,7 @@
       "featured": false
     },
     {
-      "file": "MarkDown.md",
+      "file": "Mark Down Test File.md",
       "title": "MarkDown测试文档",
       "date": "2026-08-24 12:30:09",
       "cat": "dev",
@@ -29,7 +41,7 @@
       "featured": false
     },
     {
-      "file": "sirenmusic.md",
+      "file": "Siren Music.md",
       "title": "塞壬音乐",
       "date": "2026-08-23 00:48:34",
       "cat": "game",
@@ -42,7 +54,7 @@
       "featured": true
     },
     {
-      "file": "JsonEditer.md",
+      "file": "A Json Editer.md",
       "title": "JSON 编辑器",
       "date": "2026-08-23 00:45:13",
       "cat": "dev",
@@ -55,7 +67,7 @@
       "featured": false
     },
     {
-      "file": "me.md",
+      "file": "Self-introduction.md",
       "title": "自我介绍",
       "date": "2026-08-23 00:23:50",
       "cat": "other",

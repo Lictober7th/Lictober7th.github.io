@@ -2340,16 +2340,20 @@ html[data-theme="light"] .hero-title {
 
 /*====================LOG™====================*/
 #LOGTM {
-    position: fixed;
+    position: absolute;
     inset: 0;
     background: var(--logtmbg);
-    z-index: 9995;
+    z-index: 10;
     pointer-events: auto;
     display: none;
     align-items: center;
-    justify-content: flex-start; 
+    justify-content: center;
+    overflow: hidden;
+    border-radius: inherit;
 }
 
-canvas {
+#LOGTM canvas {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
 }

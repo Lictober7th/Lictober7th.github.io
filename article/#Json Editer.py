@@ -104,7 +104,7 @@ class LogGenerator:
         categories = [  # 分类选项列表
             ("开发", "dev"),
             ("游戏", "game"),
-            ("考据", "lore"),
+            ("小说", "novel"),
             ("其他", "other")
         ]
         for i, (label, value) in enumerate(categories):  # 创建单选按钮
@@ -374,7 +374,7 @@ class LogGenerator:
         cat_display = {
             "dev": "开发",
             "game": "游戏",
-            "lore": "考据",
+            "novel": "小说",
             "other": "其他"
         }
         

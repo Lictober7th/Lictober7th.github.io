@@ -132,10 +132,10 @@
           <span class="more stagger">READING FROM /ARTICLE <span class="arr">↻</span></span>
         </div>
         <div class="tabs stagger" id="tabs">
-          <div class="tab active" data-cat="all"><span class="en">ALL</span>全部</div>
-          <div class="tab" data-cat="dev"><span class="en">DEV</span>开发</div>
-          <div class="tab" data-cat="game"><span class="en">GAME</span>游戏</div>
-          <div class="tab" data-cat="lore"><span class="en">LORE</span>考据</div>
+          <div class="tab active" data-cat="all"><span class="en">All</span>全部</div>
+          <div class="tab" data-cat="dev"><span class="en">Dev</span>开发</div>
+          <div class="tab" data-cat="game"><span class="en">Games</span>游戏</div>
+          <div class="tab" data-cat="novel"><span class="en">Novel</span>小说</div>
           <div class="tab" data-cat="other"><span class="en">Other</span>其他</div>
         </div>
         <div class="grid" id="grid"></div>
@@ -179,15 +179,15 @@
             </p>
             <div class="stats">
               <div class="stat">
-                <div class="num">0<em>+</em></div>
+                <div class="num">5<em>+</em></div>
                 <div class="lab">篇文章 / POSTS</div>
               </div>
               <div class="stat">
                 <div class="num">4<em>y</em></div>
-                <div class="lab">码龄 / CODE AGE</div>
+                <div class="lab">接触时间 / TIME</div>
               </div>
               <div class="stat">
-                <div class="num">0<em>%</em></div>
+                <div class="num">50<em>%</em></div>
                 <div class="lab">剩余理智 / SANITY</div>
               </div>
             </div>
@@ -229,9 +229,9 @@
           <a class="link stagger" href="https://ak.hypergryph.com/" target="_blank" rel="noopener"><span
               class="en">ARKNIGHTS</span><span class="cn">明日方舟官网</span><span class="desc">本博客风格的设计来源。</span><span
               class="url">AK.HYPERGRYPH.COM</span></a>
-          <a class="link stagger" href="https://prts.wiki/" target="_blank" rel="noopener"><span
-              class="en">PRTSWIKI</span><span class="cn">PRTS Wiki</span><span class="desc">明日方舟民间中文维基。</span><span
-              class="url">PRTS.WIKI</span></a>
+          <a class="link stagger" href="https://fanqienovel.com/author-page/1996334369876991" target="_blank"
+            rel="noopener"><span class="en">FANQIENOVEL</span><span class="cn">番茄小说</span><span
+              class="desc">一个小说平台,用于阅读和分享小说。</span><span class="url">FANQIENOVEL.COM</span></a>
           <a class="link stagger" onclick="openTerminal()"><span class="en">命令提示符</span><span
               class="cn">⌘打开命令提示符</span><span class="desc">打开一个神秘终端。</span><span class="url">Terminal</span></a>
         </div>
@@ -239,46 +239,46 @@
     </section>
   </div>
 
-    <!--==========文章阅读层==========-->
-    <div id="reader">
-      <div class="reader-inner">
-        <span class="reader-back" id="readerBack"><span class="arr">←</span> GO BACK</span>
-        <div class="reader-meta" id="readerMeta"></div>
-        <h1 class="reader-title" id="readerTitle"></h1>
-        <div class="reader-body" id="readerBody"></div>
+  <!--==========文章阅读层==========-->
+  <div id="reader">
+    <div class="reader-inner">
+      <span class="reader-back" id="readerBack"><span class="arr">←</span> GO BACK</span>
+      <div class="reader-meta" id="readerMeta"></div>
+      <h1 class="reader-title" id="readerTitle"></h1>
+      <div class="reader-body" id="readerBody"></div>
+    </div>
+  </div>
+
+  <!--==========终端==========-->
+  <div id="terminalWindow">
+    <div class="title-bar" id="titleBar">
+      <span class="title-text">命令提示符</span>
+      <div class="window-controls">
+        <button id="minimizeButton" title="最小化" onclick="minimizeTerminal()">—</button>
+        <button id="maximizeButton" title="全屏/还原" onclick="toggleFullscreen()">▢</button>
+        <button class="close-button" title="关闭" onclick="closeTerminal()">✕</button>
       </div>
     </div>
-
-    <!--==========终端==========-->
-    <div id="terminalWindow">
-      <div class="title-bar" id="titleBar">
-        <span class="title-text">命令提示符</span>
-        <div class="window-controls">
-          <button id="minimizeButton" title="最小化" onclick="minimizeTerminal()">—</button>
-          <button id="maximizeButton" title="全屏/还原" onclick="toggleFullscreen()">▢</button>
-          <button class="close-button" title="关闭" onclick="closeTerminal()">✕</button>
-        </div>
-      </div>
-      <div class="terminal-body">
-        <div class="terminal-output" id="terminalOutput"></div>
-        <div class="resize-corner" id="resizeCorner"></div>
-        <div class="resize-right-edge" id="resizeRightEdge"></div>
-        <div class="resize-bottom-edge" id="resizeBottomEdge"></div>
+    <div class="terminal-body">
+      <div class="terminal-output" id="terminalOutput"></div>
+      <div class="resize-corner" id="resizeCorner"></div>
+      <div class="resize-right-edge" id="resizeRightEdge"></div>
+      <div class="resize-bottom-edge" id="resizeBottomEdge"></div>
+      <div id="LOGTM">
+        <canvas id="c"></canvas>
       </div>
     </div>
+  </div>
 
-    <!--==========终端任务栏==========-->
-    <div class="taskbar" id="taskbar">
-      <button class="taskbar-item" onclick="restoreFromTaskbar()"><span>⌘</span> 命令提示符</button>
-    </div>
+  <!--==========终端任务栏==========-->
+  <div class="taskbar" id="taskbar">
+    <button class="taskbar-item" onclick="restoreFromTaskbar()"><span>⌘</span> 命令提示符</button>
+  </div>
 
-    <!--==========LOG™==========-->
-    <div id="LOGTM">
-      <canvas id="c"></canvas>
-    </div>
 
-    <!--==========JavaScript==========-->
-    <script src="./file/script.js"></script>
+
+  <!--==========JavaScript==========-->
+  <script src="./file/script.js"></script>
 </body>
 
 </html>

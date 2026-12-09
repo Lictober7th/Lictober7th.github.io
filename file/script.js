@@ -724,20 +724,14 @@ document.getElementById('pgNext').addEventListener('click', function () {
         animationTimer = null,
         savedRect = null,
         isFullscreen = false,
-        currentInputLine = null,
-        currentUser = null;
+        currentInputLine = null;
 
     const PROMPT_TEXT = 'LOG:\\>';
-    const DEFAULT_USERS = [{ username: 'admin', key: 'admin' }];
-    let userData = DEFAULT_USERS;
     const DEFAULT_SETTINGS = { version: '未获取到', 'terminal-statement': '初始数据获取失败\n键入 \'help\' 查看可用命令\n------------' };
     let settingsData = DEFAULT_SETTINGS;
 
+    // 加载设置文件
     (async () => {
-        try {
-            const response = await fetch('./file/userdata.json', { headers: { 'Cache-Control': 'no-cache' } });
-            if (response.ok) { const data = await response.json(); if (Array.isArray(data.users)) userData = data.users; }
-        } catch (error) { }
         try {
             const response = await fetch('./file/setting.json', { headers: { 'Cache-Control': 'no-cache' } });
             if (response.ok) { const data = await response.json(); if (data && typeof data === 'object') settingsData = { ...DEFAULT_SETTINGS, ...data }; }
@@ -761,16 +755,6 @@ document.getElementById('pgNext').addEventListener('click', function () {
         if (record) terminalLog.push({ time: new Date(), text, type });
     };
 
-    const addInputEcho = (text) => {
-        const div = document.createElement('div');
-        div.className = 'input-echo';
-        div.textContent = PROMPT_TEXT + ' ' + text;
-        terminalOutput.appendChild(div);
-        moveInputLineToEnd();
-        terminalOutput.scrollTop = terminalOutput.scrollHeight;
-        terminalLog.push({ time: new Date(), text: PROMPT_TEXT + ' ' + text, type: 'input-echo' });
-    };
-
     const createInputLine = (placeholder = '键入命令...') => {
         const line = document.createElement('div');
         line.className = 'input-line';
@@ -782,7 +766,7 @@ document.getElementById('pgNext').addEventListener('click', function () {
         input.autocomplete = 'off';
         input.spellcheck = false;
         input.placeholder = placeholder;
-        input.disabled = !['idle', 'prompt_user', 'prompt_key'].includes(flowState);
+        input.disabled = flowState !== 'idle';
         line.appendChild(promptSpan);
         line.appendChild(input);
         terminalOutput.appendChild(line);
@@ -802,17 +786,23 @@ document.getElementById('pgNext').addEventListener('click', function () {
             terminalOutput.scrollTop = terminalOutput.scrollHeight;
             processInput(value);
             if (flowState === 'idle') createInputLine('键入命令...');
-            else if (flowState === 'prompt_user') createInputLine('键入用户名...');
-            else if (flowState === 'prompt_key') createInputLine('键入密钥...');
             else createInputLine('LOG™运行中...');
         });
         return line;
     };
 
+    const clearScreen = () => {
+        terminalOutput.innerHTML = '';
+        currentInputLine = null;
+        if (flowState === 'idle') {
+            createInputLine('键入命令...');
+        } else {
+            createInputLine('LOG™运行中...');
+        }
+    };
+
     const processInput = (value) => {
-        if (flowState === 'prompt_user') handleUserName(value);
-        else if (flowState === 'prompt_key') handleKey(value);
-        else if (flowState === 'idle') handleCommand(value);
+        if (flowState === 'idle') handleCommand(value);
     };
 
     const clearAnimationTimer = () => { if (animationTimer) { clearInterval(animationTimer); animationTimer = null; } };
@@ -821,7 +811,6 @@ document.getElementById('pgNext').addEventListener('click', function () {
         clearAnimationTimer();
         if (flowTimer) { clearTimeout(flowTimer); flowTimer = null; }
         flowState = 'idle';
-        currentUser = null;
         if (currentInputLine) {
             const input = currentInputLine.querySelector('input');
             if (input) { input.placeholder = '键入命令...'; input.disabled = false; input.focus(); }
@@ -830,6 +819,12 @@ document.getElementById('pgNext').addEventListener('click', function () {
 
     const closeTerminal = (animated = true) => {
         resetFlow();
+        clearScreen();
+        blackOverlay.style.display = 'none';
+        isFullscreen = false;
+        maximizeButton.textContent = '▢';
+        savedRect = null;
+        terminalWindow.classList.remove('fullscreen');
         if (!animated) { terminalWindow.classList.remove('active'); return; }
         terminalWindow.classList.add('no-transition');
         void terminalWindow.offsetWidth;
@@ -853,6 +848,7 @@ document.getElementById('pgNext').addEventListener('click', function () {
         terminalWindow.classList.add('active');
         if (isFullscreen) { terminalWindow.classList.add('fullscreen'); maximizeButton.textContent = '❐'; }
         if (currentInputLine) { const input = currentInputLine.querySelector('input'); if (input && !input.disabled) input.focus(); }
+        requestAnimationFrame(() => { if (typeof recalcCanvasSize === 'function') recalcCanvasSize(); });
     };
 
     const openTerminal = () => {
@@ -867,15 +863,15 @@ document.getElementById('pgNext').addEventListener('click', function () {
         isFullscreen = false;
         terminalWindow.classList.remove('fullscreen');
         maximizeButton.textContent = '▢';
-        if (terminalLog.length === 0) {
-            const statement = settingsData['terminal-statement'] || DEFAULT_SETTINGS['terminal-statement'];
-            statement.split('\n').forEach(line => addLine(line, 'system-message'));
-        }
+        blackOverlay.style.display = 'none';
+        const statement = settingsData['terminal-statement'] || DEFAULT_SETTINGS['terminal-statement'];
+        statement.split('\n').forEach(line => addLine(line, 'system-message'));
         if (currentInputLine) { currentInputLine.remove(); currentInputLine = null; }
         createInputLine('键入命令...');
         terminalOutput.scrollTop = terminalOutput.scrollHeight;
         terminalWindow.classList.add('active');
         setTimeout(() => { const input = currentInputLine?.querySelector('input'); if (input && !input.disabled) input.focus(); }, 50);
+        setTimeout(() => { if (typeof recalcCanvasSize === 'function') recalcCanvasSize(); }, 60);
     };
 
     const toggleFullscreen = () => {
@@ -891,6 +887,8 @@ document.getElementById('pgNext').addEventListener('click', function () {
             if (savedRect) { terminalWindow.style.left = savedRect.left; terminalWindow.style.top = savedRect.top; terminalWindow.style.width = savedRect.width; terminalWindow.style.height = savedRect.height; }
         }
         if (currentInputLine) { const input = currentInputLine.querySelector('input'); if (input && !input.disabled) input.focus(); }
+        // 等待 CSS 过渡（.3s）完成后再重算 canvas
+        setTimeout(() => { if (typeof recalcCanvasSize === 'function') recalcCanvasSize(); }, 320);
     };
 
     // 拖拽移动
@@ -954,32 +952,82 @@ document.getElementById('pgNext').addEventListener('click', function () {
         terminalWindow.style.width = newWidth + 'px';
         terminalWindow.style.height = newHeight + 'px';
     });
-    document.addEventListener('mouseup', () => { if (resizeMode) { resizeMode = null; terminalWindow.classList.remove('no-transition'); } });
+    document.addEventListener('mouseup', () => {
+        if (resizeMode) {
+            resizeMode = null;
+            terminalWindow.classList.remove('no-transition');
+            if (typeof recalcCanvasSize === 'function') recalcCanvasSize();
+        }
+    });
 
+    // 连续按下5次Ctrl打开终端
+    let ctrlPressCount = 0,
+        ctrlPressTimer = null;
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && flowState !== 'idle' && terminalWindow.classList.contains('active')) {
+        if (event.key === 'Control' && !event.altKey && !event.shiftKey && !event.metaKey) {
             event.preventDefault();
-            addLine('⏹ LOG™已终止', 'amber-message');
-            resetFlow();
-            closeTerminal();
+            if (ctrlPressTimer) {
+                clearTimeout(ctrlPressTimer);
+                ctrlPressTimer = null;
+            }
+            ctrlPressCount++;
+            if (ctrlPressCount >= 5) {
+                if (!terminalWindow.classList.contains('active')) {
+                    openTerminal();
+                }
+                ctrlPressCount = 0;
+                ctrlPressTimer = null;
+                return;
+            }
+            ctrlPressTimer = setTimeout(() => {
+                ctrlPressCount = 0;
+                ctrlPressTimer = null;
+            }, 800);
+        } else {
+            if (ctrlPressCount > 0) {
+                ctrlPressCount = 0;
+                if (ctrlPressTimer) {
+                    clearTimeout(ctrlPressTimer);
+                    ctrlPressTimer = null;
+                }
+            }
         }
     });
 
     const handleCommand = (command) => {
         const parts = command.toLowerCase().split(/\s+/);
         if (parts[0] === 'run') {
-            if (parts.length === 2 && parts[1] === 'log') { startFlow(); return; }
-            if (parts.length >= 2 && parts[1] !== 'log') {
+            if (parts.length >= 2) {
                 const address = parts.slice(1).join(' ').trim();
-                if (address) { let url = address; if (!/^https?:\/\//i.test(url)) url = 'https://' + url; addLine('正在打开 ' + url + ' ...', 'info-message'); window.open(url, '_blank'); return; }
+                if (address) {
+                    let url = address;
+                    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+                    addLine('正在打开 ' + url + ' ...', 'info-message');
+                    window.open(url, '_blank');
+                    return;
+                }
             }
             addLine('错误：run命令未包含输入值', 'error-message');
             return;
         }
         switch (parts[0]) {
+            case 'slog':
+                startFlow();
+                break;
             case 'help':
                 addLine('── 可用命令 ──', 'info-message');
-                ['help        显示帮助信息', 'exit        关闭整个网页', 'run [网址]  打开指定网址', 'run log     启动LOG™', 'time        显示当前精确日期时间', 'config      显示浏览器所有可获取数据', 'export      导出终端记录（带时间戳）', 'version     显示当前版本号'].forEach(line => addLine('  ' + line, 'dim-message'));
+                fetch('file/setting.json')
+                    .then(response => response.json())
+                    .then(data => {
+                        const helpLines = data['terminal-help'] || [];
+                        helpLines.forEach(line => addLine('  ' + line, 'dim-message'));
+                    })
+                    .catch(err => {
+                        addLine('  无法加载帮助信息: ' + err.message, 'error-message');
+                    });
+                break;
+            case 'clear':
+                clearScreen();
                 break;
             case 'exit':
                 addLine('正在尝试关闭页面...', 'amber-message');
@@ -1075,33 +1123,6 @@ document.getElementById('pgNext').addEventListener('click', function () {
         flowTimer = setTimeout(() => {
             clearAnimationTimer();
             addLine('启动成功,按ESC键关闭程序', 'green-message');
-            flowState = 'waiting_esc';
-            flowTimer = setTimeout(() => {
-                addLine('请键入用户名:', 'amber-message');
-                flowState = 'prompt_user';
-                if (currentInputLine) { const input = currentInputLine.querySelector('input'); if (input) { input.placeholder = '键入用户名...'; input.disabled = false; input.focus(); } }
-            }, 800);
-        }, 2000);
-    };
-
-    const handleUserName = (username) => {
-        const user = userData.find(u => u.username === username);
-        if (user) {
-            currentUser = user;
-            addLine('✓ 用户名正确', 'green-message');
-            addLine('请键入密钥:', 'amber-message');
-            flowState = 'prompt_key';
-        } else {
-            currentUser = null;
-            addLine('未找到用户,请重新键入', 'error-message');
-            addLine('请键入用户名:', 'amber-message');
-            flowState = 'prompt_user';
-        }
-    };
-
-    const handleKey = (key) => {
-        if (currentUser && key === currentUser.key) {
-            addLine('✓ 密钥正确', 'green-message');
             flowState = 'logging_in';
             if (currentInputLine) { const input = currentInputLine.querySelector('input'); if (input) input.disabled = true; }
             addLine('正在登录......', 'info-message');
@@ -1120,18 +1141,16 @@ document.getElementById('pgNext').addEventListener('click', function () {
                     clearAnimationTimer();
                     flowTimer = setTimeout(() => {
                         flowState = 'idle';
-                        blackOverlay.style.display = 'block';
+                        blackOverlay.style.display = 'flex';
+                        requestAnimationFrame(() => {
+                            if (typeof recalcCanvasSize === 'function') recalcCanvasSize();
+                        });
                         addLine('登录成功', 'green-message');
                         resetFlow();
                     }, 300);
                 }
             }, 50);
-        } else {
-            currentUser = null;
-            addLine('密码错误,请重试', 'error-message');
-            addLine('请键入用户名:', 'amber-message');
-            flowState = 'prompt_user';
-        }
+        }, 2000);
     };
 
     terminalOutput.addEventListener('click', () => {
@@ -1151,7 +1170,7 @@ document.getElementById('pgNext').addEventListener('click', function () {
 // ============================================================
 const STEP = 2;     // 采样步长：每S个像素取1个粒子→粒子数减少为1/(S²)
 const Q = 0.66;     // 粒子大小系数
-const R = 110;      // 排斥半径
+const R = 50;      // 排斥半径
 const P = 40;       // 排斥力强度
 const K = 0.007;    // 弹回力强度
 const D = 0.82;     // 阻尼
@@ -1185,7 +1204,7 @@ observer.observe(document.documentElement, {
 let W, H, S, N, mX = -1e9, mY = -1e9, T = 0, F = [], f = 0, a = 0;
 let BX, BY, X, Y, VX, VY, E;
 
-// 鼠标事件
+// 鼠标事件（按 canvas 实际显示尺寸映射）
 onmousemove = e => {
     const r = c.getBoundingClientRect();
     const s = c.width / r.width;
@@ -1217,12 +1236,15 @@ fetch('./file/image/drive.gif').then(r => r.arrayBuffer()).then(async b => {
     H = smallH;
     N = W * H;
 
-    // 计算粒子间距
-    S = Math.max(3, Math.min(8,
-        ~~((innerWidth - 16) / (W * STEP)),
-        ~~((innerHeight - 16) / (H * STEP))
+    // 按 #LOGTM 容器实际尺寸计算粒子间距
+    const container = c.parentElement;
+    const cw = container.clientWidth || 600;
+    const ch = container.clientHeight || 400;
+
+    S = Math.max(2, Math.min(8,
+        ~~(cw / (W * STEP)),
+        ~~(ch / (H * STEP))
     ));
-    if (S < 2) S = 2;
 
     c.width = W * STEP * S;
     c.height = H * STEP * S;
@@ -1276,13 +1298,47 @@ fetch('./file/image/drive.gif').then(r => r.arrayBuffer()).then(async b => {
     T = performance.now();
     requestAnimationFrame(L);
 }).catch(() => {
+    // 错误提示按容器尺寸绘制
+    const container = c.parentElement;
+    const cw = container?.clientWidth || 600;
+    const ch = container?.clientHeight || 400;
+    const w = c.width || cw;
+    const h = c.height || ch;
+
     x.fillStyle = '#222';
-    x.fillRect(0, 0, c.width || innerWidth, c.height || innerHeight);
+    x.fillRect(0, 0, w, h);
     x.fillStyle = '#888';
     x.font = '18px sans-serif';
     x.textAlign = 'center';
-    x.fillText('请将 GIF 命名为 drive.gif 放在./file/image/', innerWidth / 2, innerHeight / 2);
+    x.textBaseline = 'middle';
+    x.fillText('请将 GIF 命名为 drive.gif 放在./file/image/', w / 2, h / 2);
 });
+
+// 窗口缩放/全屏切换时重新适配（GIF 帧数据不用重新解码）
+function recalcCanvasSize() {
+    const container = c.parentElement;
+    if (!container) return;
+    const cw = container.clientWidth;
+    const ch = container.clientHeight;
+    if (!W || !H || !cw || !ch || !F.length) return;
+
+    S = Math.max(2, Math.min(8,
+        ~~(cw / (W * STEP)),
+        ~~(ch / (H * STEP))
+    ));
+    c.width = W * STEP * S;
+    c.height = H * STEP * S;
+
+    for (let i = 0; i < N; i++) {
+        const col = i % W, row = (i / W) | 0;
+        BX[i] = col * STEP * S + S / 2;
+        BY[i] = row * STEP * S + S / 2;
+        X[i] = BX[i];
+        Y[i] = BY[i];
+        VX[i] = 0;
+        VY[i] = 0;
+    }
+}
 
 // 动画循环
 function L(t) {
@@ -1326,7 +1382,6 @@ function L(t) {
     // 渲染（透明背景）
     x.clearRect(0, 0, c.width, c.height);
 
-    // 使用从 CSS 变量读取的颜色（已在循环外缓存）
     x.fillStyle = particleColor;
     x.beginPath();
     const radius = S * Q;
