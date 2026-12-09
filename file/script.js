@@ -608,7 +608,7 @@ function openReader(idx) {
     var body = document.getElementById('readerBody');
     var open = function () { document.getElementById('reader').classList.add('open'); document.getElementById('reader').scrollTop = 0; };
     body.innerHTML = '<p style="color:var(--text-faint)">加载中…</p>';
-    fetch('Article/' + p.file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (md) {
+    fetch('article/' + p.file).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (md) {
         body.innerHTML = mdToHtml(md);
     }).catch(function () {
         body.innerHTML = '<blockquote>无法加载文章内容：' + escapeHtml(p.file) + '。<br>请通过本地 HTTP 服务器打开本页面（如 VS Code Live Server 或 python -m http.server）。</blockquote>';
