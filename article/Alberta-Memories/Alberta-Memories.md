@@ -1,4 +1,4 @@
-![](article/Alberta Memories/images/image1.png)
+![](article/Alberta-Memories/images/image1.png)
 
 # 卷一：故事前的故事
 
@@ -384,7 +384,7 @@
 
 "\*\*\*的肯定是最近被通缉的那帮劫匪。"米沙大骂道。
 
-![](article/Alberta Memories/images/image4.jpg)
+![](article/Alberta-Memories/images/image4.jpg)
 
 ▲虚晶构造
 
@@ -462,7 +462,7 @@
 
 除非能一次性破坏所有护盾直接杀死对方。北原狼的有武器能做到这一点，但启动太慢，来不及了。
 
-![](article/Alberta Memories/images/image5.png)
+![](article/Alberta-Memories/images/image5.png)
 
 ▲“青蓝协议”示意图
 
@@ -592,7 +592,7 @@
 
 [能量剩余49.5%]
 
-![](article/Alberta Memories/images/image6.jpg)
+![](article/Alberta-Memories/images/image6.jpg)
 
 ▲政权示意图（扫描件）
 
@@ -1387,7 +1387,7 @@
 
 只有抽水机组表面的锈迹，在虚晶发电厂泄漏的微弱辐射里，缓慢地、几乎不可察觉地……长着。
 
-![](article/Alberta Memories/images/image7.jpg)
+![](article/Alberta-Memories/images/image7.jpg)
 
 ## 第十六章：迭代升级
 
