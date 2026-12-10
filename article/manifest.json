@@ -3,6 +3,18 @@
   "subtitle": "Lictober7th://LOG",
   "posts": [
     {
+      "file": "Log/Log.md",
+      "title": "日志",
+      "date": "2026-12-10 15:59:38",
+      "cat": "dev",
+      "catLabel": "dev",
+      "tags": [
+        "日志"
+      ],
+      "excerpt": "我的第一个作品",
+      "featured": false
+    },
+    {
       "file": "Alberta-Memories/Alberta-Memories.md",
       "title": "艾伯塔往事",
       "date": "2026-12-09 18:56:38",

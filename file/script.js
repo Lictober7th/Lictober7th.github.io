@@ -1,4 +1,3 @@
-//以下注释由GLM5.1生成，非人工编写，可能存在不准确或不完整的情况，请谨慎参考。
 //====================全局状态====================
 var current = 0;
 var total = 4;
@@ -221,8 +220,8 @@ window.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeReader();
         return;
     }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
 });
 
 //====================导航点/按钮/菜单项跳转====================
@@ -733,7 +732,7 @@ document.getElementById('pgNext').addEventListener('click', function () {
     // 加载设置文件
     (async () => {
         try {
-            const response = await fetch('./file/setting.json', { headers: { 'Cache-Control': 'no-cache' } });
+            const response = await fetch('./file/terminal-setting.json', { headers: { 'Cache-Control': 'no-cache' } });
             if (response.ok) { const data = await response.json(); if (data && typeof data === 'object') settingsData = { ...DEFAULT_SETTINGS, ...data }; }
         } catch (error) { }
     })();
@@ -1016,7 +1015,7 @@ document.getElementById('pgNext').addEventListener('click', function () {
                 break;
             case 'help':
                 addLine('── 可用命令 ──', 'info-message');
-                fetch('file/setting.json')
+                fetch('file/terminal-setting.json')
                     .then(response => response.json())
                     .then(data => {
                         const helpLines = data['terminal-help'] || [];
@@ -1165,16 +1164,14 @@ document.getElementById('pgNext').addEventListener('click', function () {
 })();
 
 //====================LOG™====================
-// ============================================================
-//  参数配置（修改这里可调整效果）
-// ============================================================
-const STEP = 2;     // 采样步长：每S个像素取1个粒子→粒子数减少为1/(S²)
+//  参数配置
+const STEP = 2;     // 采样步长：每S个像素取1个粒子→粒子数减少为1/(S^2)
 const Q = 0.66;     // 粒子大小系数
-const R = 50;      // 排斥半径
-const P = 40;       // 排斥力强度
-const K = 0.007;    // 弹回力强度
+const R = 30;      // 排斥半径
+const P = 30;       // 排斥力强度
+const K = 0.004;    // 弹回力强度
 const D = 0.82;     // 阻尼
-const M = 600;      // 图像最大尺寸限制
+const M = 800;      // 图像最大尺寸限制
 // ============================================================
 
 const c = document.getElementById('c');
